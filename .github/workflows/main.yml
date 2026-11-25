@@ -1423,13 +1423,26 @@ jobs:
       with:
         script: |
           const {execFileSync} = require('child_process');
+
           const items = ${{ toJSON(matrix.items) }};
           const tag = `${{ needs.prepare.outputs.tag_name }}`;
 
           for (const it of items) {
             const pbf = `${it.name}-latest.osm.pbf`;
             const bin = `${it.out}-${tag}.bin`;
-            execFileSync('wget', ['-O', pbf, it.url], {stdio: 'inherit'});
+
+            execFileSync('wget', [
+              '-4',
+              '--tries=10',
+              '--retry-connrefused',
+              '--waitretry=10',
+              '--retry-on-http-error=429,500,502,503,504',
+              '--timeout=30',
+              '--read-timeout=60',
+              '-O', pbf,
+              it.url,
+            ], {stdio: 'inherit'});
+
             execFileSync('maptool', [
               '--64bit',
               '--protobuf',
@@ -1445,6 +1458,7 @@ jobs:
         retries: 3
         script: |
           const fs = require('fs');
+
           const items = ${{ toJSON(matrix.items) }};
           const tag = `${{ needs.prepare.outputs.tag_name }}`;
 
