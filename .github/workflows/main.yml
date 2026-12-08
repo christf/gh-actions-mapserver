@@ -1433,9 +1433,9 @@ jobs:
 
             execFileSync('wget', [
               '-4',
-              '--tries=15',
+              '--tries=25',
+              '--wait=35',
               '--retry-connrefused',
-              '--waitretry=35',
               '--retry-on-http-error=429,500,502,503,504',
               '-c',
               '--timeout=30',
